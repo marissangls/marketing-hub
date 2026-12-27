@@ -1,0 +1,9 @@
+# spreadsheets and backups can hold personal data
+*.xlsx
+*.xls
+*.csv
+*backup*.json
+.env*
+node_modules/
+.DS_Store
+Thumbs.db

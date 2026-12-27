@@ -72,8 +72,6 @@ export function drawFilters() {
     ['', 'Any status'],
     ...Object.keys(STATUS).map(k => [k, $('xf').value ? statusLabel($('xf').value, k) : STATUS[k]]),
   ]);
-  const exchange = sellableProducts().filter(p => p.kind === 'exchange');
-  fillSelect('gp', [['', 'All exchange products'], ...exchange.map(p => [p.id, p.name])]);
   fillSelect('gy', [['', 'All terms'], ...ys]);
   const managers = [...state.leads.values()].flatMap(l => dealsOf(l).map(e => e[1].manager)).filter(Boolean);
   fillSelect('gm', [

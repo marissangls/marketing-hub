@@ -31,6 +31,8 @@ const PEOPLE = `query ($page: Int, $count: Int) {
       contact_detail { phone country_code }
       person_profile { selected_programmes backgrounds { name } }
       managers { full_name }
+      referral_type campaign { campaign_tag }
+      contacted_at contacted_by { full_name }
     }
     paging { total_pages }
   }
@@ -117,10 +119,15 @@ function phoneFor(contact: any) {
 }
 
 const text = (value: unknown, max = 200) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+/** "social_media" becomes "Social media". */
+const readable = (value: unknown) => {
+  const words = text(value).replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 const idFromLink = (link: unknown) => String(link || "").match(/expa\.aiesec\.org\/people\/(\d+)/)?.[1] || "";
 
 type Person = {
-  id: string; name: string; phone: string; reg: string; major: string; manager: string; member: boolean;
+  id: string; name: string; phone: string; reg: string; major: string; manager: string; source: string; contactedAt: string; contactedBy: string; member: boolean;
   products: Set<string>;
   best: Record<string, { stage: string; opportunity: string; country: string; start: string; end: string }>;
 };
@@ -132,6 +139,7 @@ function combine(people: any[], applications: any[]) {
     if (!all.has(id)) {
       all.set(id, {
         id, name: text(raw.full_name, 100), phone: phoneFor(raw.contact_detail), reg: "", major: "", manager: "",
+        source: "", contactedAt: "", contactedBy: "",
         member: false, products: new Set(), best: {},
       });
     }
@@ -143,6 +151,9 @@ function combine(people: any[], applications: any[]) {
     person.reg = day(raw.created_at);
     person.major = text((raw.person_profile?.backgrounds || []).map((b: any) => b.name).join(", "), 120);
     person.manager = text(raw.managers?.[0]?.full_name, 100);
+    person.source = text(readable(raw.referral_type) || raw.campaign?.campaign_tag, 80);
+    person.contactedAt = Number.isNaN(Date.parse(raw.contacted_at)) ? "" : new Date(raw.contacted_at).toISOString();
+    person.contactedBy = text(raw.contacted_by?.full_name, 100);
     person.member = !!raw.is_aiesecer && !raw.opportunity_applications_count;
     for (const programme of raw.person_profile?.selected_programmes || []) {
       const product = productFor({ id: programme });
@@ -184,6 +195,7 @@ function applyTo(lead: any, person: Person, at: string, by: string) {
   fillIn("phone", person.phone);
   fillIn("reg", person.reg);
   fillIn("major", person.major);
+  if (person.source && (!next.src || next.src === "EXPA")) next.src = person.source;
   next.deals ||= {};
   for (const product of person.products) {
     const app = person.best[product];
@@ -201,13 +213,30 @@ function applyTo(lead: any, person: Person, at: string, by: string) {
       }
     }
     const target = next.deals[product];
+    // already contacted according to EXPA, so nobody chats the same person twice
+    if (target.s === "baru" && person.contactedAt) {
+      Object.assign(target, { s: "dihubungi", by: person.contactedBy, at: person.contactedAt });
+      notes.push(`${product.toUpperCase()}: contacted`);
+    }
     if (person.manager && !target.manager) target.manager = person.manager;
     if (app) for (const key of ["opportunity", "country", "start", "end"] as const) {
       if (app[key] && !target[key]) target[key] = app[key];
     }
   }
-  // "no program chosen" goes away once a real product is known
-  if (person.products.size && next.deals.umum?.s === "baru") delete next.deals.umum;
+  const undecided = next.deals.umum;
+  if (undecided?.s === "baru" && person.contactedAt) {
+    Object.assign(undecided, { s: "dihubungi", by: person.contactedBy, at: person.contactedAt });
+    if (!person.products.size) notes.push("contacted");
+  }
+  // once a program is chosen, "no program chosen" goes away and its contact details move along
+  if (person.products.size && undecided) {
+    for (const product of person.products) {
+      if (next.deals[product].s === "baru" && undecided.s === "dihubungi") {
+        Object.assign(next.deals[product], { s: "dihubungi", by: undecided.by, at: undecided.at });
+      }
+    }
+    delete next.deals.umum;
+  }
   if (JSON.stringify(next) === JSON.stringify(lead)) return null;
   if (notes.length) next.hist = [{ t: `EXPA: ${notes.join(", ")}`, by, at }, ...(next.hist || [])].slice(0, 60);
   return next;

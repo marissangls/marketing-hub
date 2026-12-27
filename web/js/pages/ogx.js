@@ -9,6 +9,7 @@ import { managesProduct } from '../core/permissions.js';
 import { state } from '../core/state.js';
 import { addHistory, dealsOf, isInTerm, memberOptions, updateLead } from '../leads/model.js';
 import { drawExpaStatus } from './expa.js';
+import { drawUndecided, exchangeProducts, isUndecided } from './ogx-undecided.js';
 import { getProduct, productTag } from '../products/model.js';
 
 const STAGE_KEYS = Object.keys(EXCHANGE_STAGES);
@@ -23,7 +24,7 @@ export function stageOf(deal) {
 
 /** One row per person per exchange product, because someone can be in both GV and GTa. */
 function findParticipants() {
-  const product = $('gp').value;
+  const product = state.exchangeView;
   const manager = $('gm').value;
   const term = $('gy').value;
   const query = $('gq').value.trim().toLowerCase();
@@ -83,8 +84,28 @@ function participantRow({ lead, productId, deal, stage }) {
   ];
 }
 
+function drawViews() {
+  const leads = [...state.leads.values()].filter(lead => isInTerm(lead, $('gy').value));
+  const products = exchangeProducts();
+  const views = [
+    ['', 'Picked a program', leads.filter(lead => products.some(product => lead.deals[product.id]))],
+    ...products.map(product => [product.id, product.name, leads.filter(lead => lead.deals[product.id])]),
+    ['none', 'No preference yet', leads.filter(isUndecided)],
+  ];
+  $('gviews').innerHTML = views
+    .map(
+      ([id, name, people]) =>
+        `<button type="button" data-a="gview" data-view="${escapeHtml(id)}" aria-pressed="${state.exchangeView === id}">${escapeHtml(name)} <span>${formatNumber(people.length)}</span></button>`,
+    )
+    .join('');
+}
+
 export function drawExchange() {
   drawExpaStatus();
+  drawViews();
+  const isUndecidedView = state.exchangeView === 'none';
+  $('gm').hidden = isUndecidedView;
+  if (isUndecidedView) return drawUndecided();
   const rows = findParticipants();
   drawFunnel(rows);
   const furthestFirst = (a, b) =>

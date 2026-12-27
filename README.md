@@ -81,6 +81,8 @@ Create them in **Team > New account**. The temporary password is shown once and 
 - It adds new people, fills in empty fields and moves stages. Names, notes and other text typed in the hub are never replaced.
 - A token lasts 2 hours and is not stored, so this cannot run by itself every day.
 
+People with an EXPA account but no GV or GTa yet are in **oGX > No preference yet**. Chat with them there, then choose their answer to move them to the right program.
+
 ## Set up a new database
 
 1. Run `supabase/1_schema.sql` in the Supabase SQL editor and deploy the functions.

@@ -28,6 +28,7 @@ import { drawCrossSell } from './pages/cross-sell.js';
 import { drawLeadList } from './pages/leads.js';
 import { openTemplate, submitTemplate } from './pages/messages.js';
 import { openExpaDialog, submitExpa } from './pages/expa.js';
+import { recordAnswer } from './pages/ogx-undecided.js';
 import { changeStage, drawExchange, openParticipant, submitParticipant } from './pages/ogx.js';
 import { openRecord, submitRecord } from './pages/record-dialog.js';
 import {
@@ -159,6 +160,16 @@ export const actions = {
   },
   gstage: b => {
     state.exchangeStage = state.exchangeStage === b.dataset.stage ? '' : b.dataset.stage;
+    state.exchangeLimit = 60;
+    drawExchange();
+  },
+  gview: b => {
+    state.exchangeView = b.dataset.view;
+    state.exchangeLimit = 60;
+    drawExchange();
+  },
+  gstep: b => {
+    state.undecidedStep = state.undecidedStep === b.dataset.step ? '' : b.dataset.step;
     state.exchangeLimit = 60;
     drawExchange();
   },
@@ -346,10 +357,11 @@ document.addEventListener('change', e => {
   if (['fs', 'fp', 'fy', 'so'].includes(i)) {
     state.leadLimit = 60;
     draw();
-  } else if (['gp', 'gy', 'gm'].includes(i)) {
+  } else if (['gy', 'gm'].includes(i)) {
     state.exchangeLimit = 60;
     draw();
-  } else if (t.dataset.stageLead) changeStage(t.dataset.stageLead, t.dataset.p, t.value);
+  } else if (t.dataset.preference) recordAnswer(t.dataset.preference, t.value);
+  else if (t.dataset.stageLead) changeStage(t.dataset.stageLead, t.dataset.p, t.value);
   else if (['xt', 'xf', 'xs'].includes(i)) {
     state.crossSellLimit = 60;
     draw();

@@ -29,6 +29,8 @@ export const state = {
   contentLimit: 60,
   exchangeLimit: 60,
   exchangeStage: '',
+  exchangeView: '', // '' everyone with a preference, a product id, or 'none'
+  undecidedStep: '',
   dialog: null,
   busy: false,
   hasAnimated: false,

@@ -10,7 +10,7 @@ Website di folder `web`. Database, login, dan aturan akses ada di project Supaba
 5. Supabase > Authentication > Sign In / Providers: matikan **Allow new users to sign up**.
 
 ## Taruh online
-Unggah isi folder `web` ke hosting statis, misalnya https://app.netlify.com/drop (tarik foldernya). Semua orang bisa membuka halaman login, tapi datanya hanya terbuka setelah login.
+Import repo ini di Vercel lalu klik Deploy. Pengaturannya sudah ada di `vercel.json`. Setiap push ke `main` otomatis memperbarui website. Semua orang bisa membuka halaman login, tapi datanya hanya terbuka setelah login. Isi folder `supabase` tidak ikut ter-deploy lewat Git.
 
 ## Akun
 Menu Team > New account. VP membuat akun Staff dan MB di fungsinya sendiri. Superadmin mengatur semua orang, termasuk VP. Password sementara hanya muncul sekali dan wajib diganti saat login pertama.

@@ -1,0 +1,65 @@
+/* oGX page: the row of stages, from sign-up to completed */
+.funnel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.funnel button {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.funnel button:hover {
+  border-color: var(--link);
+}
+.funnel button[aria-pressed='true'] {
+  border-color: var(--link);
+  background: var(--tint);
+}
+.funnel span {
+  font-weight: 700;
+  font-size: 14px;
+}
+.funnel b {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 900;
+}
+.funnel small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#glist .stk td {
+  vertical-align: middle;
+}
+#glist select {
+  min-width: 136px;
+}
+@media (max-width: 860px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .funnel {
+    grid-template-columns: 1fr 1fr;
+  }
+  #glist .stk td {
+    vertical-align: top;
+  }
+}

@@ -1,0 +1,17 @@
+#login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: linear-gradient(150deg, #0a86f5, #0459b4 60%, #0a3f86);
+}
+#login .pn {
+  width: min(420px, 100%);
+  padding: 32px;
+  margin: 0;
+  border-radius: 28px;
+  animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+#login .logo::before {
+  background: var(--brand);
+}

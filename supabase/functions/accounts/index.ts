@@ -4,6 +4,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const LV: Record<string, number> = { staff: 1, mb: 2, vp: 3, admin: 4 }, FN = ["Marketing", "OGX", "EWA"];
+const team = (t: unknown) => String(t ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
 function tempPassword() {
   const set = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let out = "";
   while (out.length < 14) for (const b of crypto.getRandomValues(new Uint8Array(32))) if (b < 220 && out.length < 14) out += set[b % set.length];
@@ -35,11 +36,11 @@ Deno.serve(async (req: Request) => {
     if (q.action === "create") {
       const email = String(q.email || "").trim().toLowerCase(), name = String(q.name || "").trim().slice(0, 60);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) return reply({ error: "Fill in a name and a valid email." }, 400);
-      if (!allowed(q.pos, q.fn)) return reply({ error: "You can only add Staff and MB in your own function." }, 403);
+      if (!allowed(q.pos, q.fn)) return reply({ error: "You can only add Staff, TL and Functional in your own function." }, 403);
       const password = tempPassword();
       const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
       if (error || !data.user) return reply({ error: error?.message || "Could not create the account." }, 400);
-      const { error: e2 } = await admin.from("members").insert({ id: data.user.id, email, name, fn: q.fn, pos: q.pos });
+      const { error: e2 } = await admin.from("members").insert({ id: data.user.id, email, name, fn: q.fn, pos: q.pos, team: team(q.team), lead: q.pos === "mb" && q.lead === true });
       if (e2) { await admin.auth.admin.deleteUser(data.user.id); return reply({ error: "Could not create the account." }, 500); }
       return reply({ ok: true, password });
     }
@@ -51,7 +52,7 @@ Deno.serve(async (req: Request) => {
     if (q.action === "update") {
       const fn = q.fn ?? t.fn, pos = q.pos ?? t.pos, active = typeof q.active === "boolean" ? q.active : t.active;
       if (!allowed(pos, fn)) return reply({ error: "You cannot give this function or position." }, 403);
-      const { error } = await admin.from("members").update({ fn, pos, active }).eq("id", t.id);
+      const { error } = await admin.from("members").update({ fn, pos, active, team: q.team === undefined ? t.team : team(q.team), lead: pos === "mb" && (typeof q.lead === "boolean" ? q.lead : t.lead) }).eq("id", t.id);
       if (error) return reply({ error: "Could not save." }, 500);
       const { error: e2 } = await admin.auth.admin.updateUserById(t.id, { ban_duration: active ? "none" : "876000h" });
       return e2 ? reply({ error: "Saved, but sign-in could not be updated." }, 500) : reply({ ok: true });

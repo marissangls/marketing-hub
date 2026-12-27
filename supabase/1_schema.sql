@@ -51,3 +51,6 @@ revoke all on public.members from anon, authenticated; grant select on public.me
 revoke execute on function public.my_level(), public.manages(text), public.kind_of(text) from public, anon;
 grant execute on function public.my_level(), public.manages(text), public.kind_of(text) to authenticated, service_role;
 alter publication supabase_realtime add table public.leads, public.products, public.templates, public.targets, public.content, public.activities, public.config, public.members;
+
+-- teams inside a function. lead = team leader (same access as a functional)
+alter table public.members add column team text not null default '' check (length(team) <= 40), add column lead boolean not null default false;

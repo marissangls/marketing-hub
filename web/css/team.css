@@ -1,0 +1,126 @@
+#tb {
+  margin: 16px 0 4px;
+}
+#tq {
+  width: min(260px, 100%);
+}
+.ch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ch button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ch button span {
+  color: var(--mut);
+  font-weight: 400;
+  margin-left: 4px;
+}
+.ch button[aria-pressed='true'] {
+  border-color: var(--link);
+  background: var(--tint);
+}
+details.tg {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin-top: 12px;
+}
+details.tg > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0 10px;
+  font-size: 18px;
+  font-weight: 900;
+  list-style: none;
+}
+details.tg > summary::-webkit-details-marker {
+  display: none;
+}
+details.tg > summary .mut {
+  font-size: 14px;
+  font-weight: 400;
+}
+details.tg > summary .mut::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 3px 12px;
+  border: solid var(--mut);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+details.tg[open] > summary .mut::after {
+  transform: rotate(225deg) translate(-3px, -3px);
+}
+details.tg > div {
+  padding: 0 0 8px !important;
+}
+.tm {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.tm .who {
+  min-width: 0;
+}
+.tm .who > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tm .b {
+  flex: none;
+}
+.wt {
+  color: var(--link);
+}
+.tl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 0 28px;
+}
+.ts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+  margin-top: 10px;
+  align-items: start;
+}
+.ts section {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px 8px;
+}
+.ts h3 {
+  margin: 0 0 4px;
+}
+details.pn {
+  border: 0;
+  padding: 0;
+}
+details.pn > summary {
+  padding: 20px 24px;
+}
+details.pn > summary h2 {
+  display: inline;
+}
+details.pn > div {
+  padding: 0 24px 22px !important;
+}
+#n-tl[hidden] {
+  display: none;
+}
